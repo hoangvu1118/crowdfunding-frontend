@@ -455,3 +455,11 @@ footer {
     width: 100%;
   }
 }
+.tally {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.mile small {
+  display: block;
+}
