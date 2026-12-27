@@ -217,7 +217,8 @@ export async function loadLive(c, cfg, account) {
           deliverable: meta?.ms?.[i]?.deliverable,
           share: Number(m.share) / 100,
           amount: eth((raised * m.share) / 10000n),
-          due: Number(due),
+          // Extensions move every date, but a finished milestone keeps the date it had.
+          due: i < Number(index) ? Number(m.due) : Number(due),
         };
       }),
     );

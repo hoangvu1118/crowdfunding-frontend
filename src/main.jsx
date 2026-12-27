@@ -27,6 +27,7 @@ import {
   demoApply,
   setClockOffset,
   REDO_DAYS,
+  NEXT_DAYS,
   VOTING_DAYS,
 } from "./data";
 import "./style.css";
@@ -705,7 +706,7 @@ function Details({ c, demo, wallet, wrong, connect, switchNet, busy, run }) {
                     <small>
                       Due {time(ms.due)}
                       {c.extended && i >= c.index && c.st !== "Cancelled"
-                        ? " · extended after a rejection"
+                        ? " · moved later to give the creator time"
                         : ""}
                     </small>
                   </div>
@@ -856,7 +857,11 @@ function Details({ c, demo, wallet, wrong, connect, switchNet, busy, run }) {
                 {last
                   ? "The creator receives all " + c.remaining + " ETH still held."
                   : (c.goalMet ? m.amount + " ETH (" + m.share + "%)" : m.share + "%") +
-                    " is released to the creator straight away."}
+                    " is released to the creator straight away. They then have at least " +
+                    NEXT_DAYS + " days to submit milestone " + (n + 1) +
+                    (c.ms[c.index + 1].due < c.close + NEXT_DAYS * 86400
+                      ? ", so its due date moves later."
+                      : ".")}
               </p>
               <p>
                 <b>If rejected</b>{" "}

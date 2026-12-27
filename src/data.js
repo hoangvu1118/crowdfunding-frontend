@@ -13,6 +13,8 @@ export const nowSeconds = () => Math.floor(Date.now() / 1000) + clockOffset;
 export const days = (n) => Math.floor(Date.now() / 1000) + 86400 * n;
 export const VOTING_DAYS = 3;
 export const REDO_DAYS = 7;
+// After an approval the creator always has at least this long for the next milestone.
+export const NEXT_DAYS = 7;
 const ms = (name, deliverable, share, due) => ({ name, deliverable, share, due });
 export function examples() {
   return [
@@ -143,9 +145,13 @@ export function demoApply(c, method, { yes, value } = {}) {
       const d = withDerived(c);
       if (d.passing) {
         const last = c.index + 1 === c.ms.length,
-          amount = last ? c.remaining : d.ms[c.index].amount;
+          amount = last ? c.remaining : d.ms[c.index].amount,
+          // The next milestone gets at least NEXT_DAYS; later ones move by the same amount.
+          shift = last ? 0 : Math.max(0, now + NEXT_DAYS * 86400 - c.ms[c.index + 1].due);
         return {
           ...c,
+          extended: c.extended || shift > 0,
+          ms: c.ms.map((m, i) => (i > c.index ? { ...m, due: m.due + shift } : m)),
           st: last ? "Completed" : "In progress",
           index: c.index + 1,
           released: add(c.released, amount),
